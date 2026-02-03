@@ -11,14 +11,18 @@ struct PrivacyPolicyView: View {
                 Text("Privacy Policy")
                     .font(.title)
                     .bold()
+                    .foregroundColor(.textBlue)
                 
                 // Long text
                 Text(longPrivacyText)
                     .font(.body)
                     .lineSpacing(4)
+                    .foregroundColor(.textBlue)
             }
             .padding()
         }
+        .background(Color.white)
+        .ignoresSafeArea(edges: .bottom)
         .navigationTitle("Privacy Policy")
         .navigationBarTitleDisplayMode(.inline)
     }

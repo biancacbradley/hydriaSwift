@@ -14,153 +14,138 @@ struct SettingsView: View {
     @State private var showClearLocalDataConfirm = false
 
     @FocusState private var focusedField: Field?
-    
+
     enum Field {
         case displayName, email, goal, weight
     }
-    
+
     var body: some View {
-        NavigationStack{
-            ZStack {
-                // Background
-                Color.white
-                    .ignoresSafeArea()
-                
-                VStack(spacing: 0) {
-                    // Header
-                    Text("Settings")
-                        .font(.custom("Quicksand-Bold", size: 24))
-                        .foregroundColor(Color.textBlue)
-                        .padding(.top, 38)
-                        .padding(.bottom, 24)
-                    
-                    ScrollView {
-                        VStack(spacing: 28) {
-                            
-                            // GENERAL Section
-                            settingsSection(
-                                title: "GENERAL",
-                                backgroundColor: Color(hex: "#f8f8f8")
-                            ) {
-                                VStack(spacing: 20) {
-                                    // Display Name
-                                    settingRow(
-                                        icon: "person.fill",
-                                        title: "Display name",
-                                        value: userFirstName.isEmpty ? "Name" : userFirstName,
-                                        isEditable: true
-                                    ) {
-                                        focusedField = .displayName
-                                    }
-                                    
-                                    Divider()
-                                        .background(Color(hex: "#e0e0e0"))
-                                    
-                                    // Email
-                                    settingRow(
-                                        icon: "envelope.fill",
-                                        title: "Email",
-                                        value: email.isEmpty ? "bianca@gmail.com" : email,
-                                        isEditable: true
-                                    ) {
-                                        focusedField = .email
-                                    }
+        NavigationStack {
+            VStack(spacing: 0) {
+
+                // MARK: - Header
+                Text("Settings")
+                    .font(.custom("Quicksand-Bold", size: 24))
+                    .foregroundColor(Color.textBlue)
+                    .padding(.top, 38)
+                    .padding(.bottom, 22)
+
+                // MARK: - Scrollable Content
+                ScrollView {
+                    VStack(spacing: 28) {
+
+                        // GENERAL
+                        settingsSection(
+                            title: "GENERAL",
+                            backgroundColor: Color(hex: "#f8f8f8")
+                        ) {
+                            VStack(spacing: 20) {
+                                settingRow(
+                                    icon: "person.fill",
+                                    title: "Display name",
+                                    value: userFirstName.isEmpty ? "Name" : userFirstName,
+                                    isEditable: true
+                                ) {
+                                    focusedField = .displayName
                                 }
-                            }
-                            
-                            // DAILY GOAL Section
-                            settingsSection(
-                                title: "DAILY GOAL",
-                                backgroundColor: Color(hex: "#f5f9ff")
-                            ) {
-                                VStack(spacing: 20) {
-                                    // Current Goal
-                                    settingRow(
-                                        icon: "flag",
-                                        title: "Current goal",
-                                        value: "\(dailyGoalInput.isEmpty ? String(Int(viewModel.dailyGoal)) : dailyGoalInput) ml",
-                                        isEditable: false
-                                    ) {
-                                        focusedField = .goal
-                                    }
-                                    
-                                    Divider()
-                                        .background(Color(hex: "#e0e0e0"))
-                                    
-                                    // Weight
-                                    settingRow(
-                                        icon: "scalemass",
-                                        title: "Weight",
-                                        value: "\(weightInput.isEmpty ? "47" : weightInput) kg",
-                                        isEditable: false
-                                    ) {
-                                        focusedField = .weight
-                                    }
+
+                                Divider().background(Color(hex: "#e0e0e0"))
+
+                                settingRow(
+                                    icon: "envelope.fill",
+                                    title: "Email",
+                                    value: email.isEmpty ? "bianca@gmail.com" : email,
+                                    isEditable: true
+                                ) {
+                                    focusedField = .email
                                 }
-                            }
-                            
-                            // ACCOUNT Section
-                            settingsSection(
-                                title: "ACCOUNT",
-                                backgroundColor: Color(hex: "#fff6f6")
-                            ) {
-                                VStack(spacing: 20) {
-                                    // Reset
-                                    accountRow(
-                                        icon: "arrow.trianglehead.counterclockwise",
-                                        title: "Reset app data",
-                                        titleColor: Color(hex: "#111928"),
-                                        iconColor: Color(hex: "#a3acb8")
-                                    ) {
-                                        showResetAppConfirm = true
-                                    }
-                                    
-                                    // Clear Local Data
-                                    accountRow(
-                                        icon: "trash.fill",
-                                        title: "Clear local data",
-                                        titleColor: Color(hex: "#eb3d09"),
-                                        iconColor: Color(hex: "#b3261e")
-                                    ) {
-                                        showClearLocalDataConfirm = true
-                                    }
-                                }
-                            }
-                            
-                            NavigationLink(destination: PrivacyPolicyView()) {
-                                Text("Privacy Policy")
-                                    .font(.caption)
-                                    .foregroundColor(Color(hex: "#131313"))
-                                    .underline()
-                                    .padding(.vertical, 4)
-                                    
                             }
                         }
-                        .padding(.horizontal, 32)
-                        .padding(.bottom, 37)
+
+                        // DAILY GOAL
+                        settingsSection(
+                            title: "DAILY GOAL",
+                            backgroundColor: Color(hex: "#f5f9ff")
+                        ) {
+                            VStack(spacing: 20) {
+                                settingRow(
+                                    icon: "flag",
+                                    title: "Current goal",
+                                    value: "\(dailyGoalInput.isEmpty ? String(Int(viewModel.dailyGoal)) : dailyGoalInput) ml",
+                                    isEditable: false
+                                ) {
+                                    focusedField = .goal
+                                }
+
+                                Divider().background(Color(hex: "#e0e0e0"))
+
+                                settingRow(
+                                    icon: "scalemass",
+                                    title: "Weight",
+                                    value: "\(weightInput.isEmpty ? "47" : weightInput) kg",
+                                    isEditable: false
+                                ) {
+                                    focusedField = .weight
+                                }
+                            }
+                        }
+
+                        // ACCOUNT
+                        settingsSection(
+                            title: "ACCOUNT",
+                            backgroundColor: Color(hex: "#fff6f6")
+                        ) {
+                            VStack(spacing: 20) {
+                                accountRow(
+                                    icon: "arrow.trianglehead.counterclockwise",
+                                    title: "Reset app data",
+                                    titleColor: Color(hex: "#111928"),
+                                    iconColor: Color(hex: "#a3acb8")
+                                ) {
+                                    showResetAppConfirm = true
+                                }
+
+                                accountRow(
+                                    icon: "trash.fill",
+                                    title: "Clear local data",
+                                    titleColor: Color(hex: "#eb3d09"),
+                                    iconColor: Color(hex: "#b3261e")
+                                ) {
+                                    showClearLocalDataConfirm = true
+                                }
+                            }
+                        }
+
+                        // Privacy Policy
+                        NavigationLink(destination: PrivacyPolicyView()) {
+                            Text("Privacy Policy")
+                                .font(.caption)
+                                .foregroundColor(Color(hex: "#131313"))
+                                .underline()
+                        }
                     }
-                    .scrollContentBackground(.hidden)
+                    .padding(.horizontal, 21)
+                    .padding(.bottom, 60) // 👈 breathing room above home indicator
                 }
+                .background(Color.white)                // 👈 ScrollView owns background
+                .ignoresSafeArea(edges: .bottom)         // 👈 Paints safe area
+                .scrollContentBackground(.hidden)
+               
             }
-            .toolbarBackground(Color.white, for: .navigationBar)
-            
-            
-            // Hidden text fields for keyboard input
+            .background(Color.white)
+
+            // Hidden keyboard fields
             hiddenTextFields
         }
         .alert("Reset App Data", isPresented: $showResetAppConfirm) {
-            Button("Cancel", role: .cancel) { }
-            Button("Reset", role: .destructive) {
-                // Handle logout
-            }
+            Button("Cancel", role: .cancel) {}
+            Button("Reset", role: .destructive) {}
         } message: {
             Text("This will reset the app to its initial state. This action cannot be undone.")
         }
         .alert("Clear Local Data", isPresented: $showClearLocalDataConfirm) {
-            Button("Cancel", role: .cancel) { }
-            Button("Clear", role: .destructive) {
-                // Handle account deletion
-            }
+            Button("Cancel", role: .cancel) {}
+            Button("Clear", role: .destructive) {}
         } message: {
             Text("This will remove all locally stored data from this device.")
         }
