@@ -20,8 +20,12 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
+        ZStack {
+            Color.white
+                .ignoresSafeArea()
+
+            NavigationStack {
+                VStack(spacing: 0) {
 
                 // MARK: - Header
                 Text("Settings")
@@ -132,10 +136,11 @@ struct SettingsView: View {
                 .scrollContentBackground(.hidden)
                
             }
-            .background(Color.white)
+                .background(Color.white)
 
-            // Hidden keyboard fields
-            hiddenTextFields
+                // Hidden keyboard fields
+                hiddenTextFields
+            }
         }
         .alert("Reset App Data", isPresented: $showResetAppConfirm) {
             Button("Cancel", role: .cancel) {}

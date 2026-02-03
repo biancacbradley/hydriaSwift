@@ -45,6 +45,7 @@ struct HeaderView: View {
             SettingsView(viewModel: viewModel)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
+                .presentationBackground(.white)
         }
         .sheet(isPresented: $showAlerts) {
             AlertsView(viewModel: viewModel)
