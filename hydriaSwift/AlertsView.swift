@@ -6,11 +6,11 @@ struct AlertsView: View {
     
     // Frequency options
     enum ReminderFrequency: String, CaseIterable {
-        case fifteenMin = "15 minutes"
-        case thirtyMin = "30 minutes"
-        case fortyFiveMin = "45 minutes"
+        case fifteenMin = "15 min"
+        case thirtyMin = "30 min"
+        case fortyFiveMin = "45 min"
         case oneHour = "1 hour"
-        case ninetyMin = "90 minutes"
+        case ninetyMin = "90 min"
         case twoHours = "2 hours"
     }
     
@@ -36,7 +36,7 @@ struct AlertsView: View {
                         // Block Apps Section
                         blockAppsSection
                     }
-                    .padding(.horizontal, 21)
+                    .padding(.horizontal, 16)
                     .padding(.bottom, 37)
                 }
             }
@@ -48,7 +48,7 @@ struct AlertsView: View {
     private var reminderSection: some View {
         VStack(spacing: 20) {
             // Main card with border
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 0) {
                 // Toggle and description
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
@@ -68,6 +68,7 @@ struct AlertsView: View {
                         .font(.custom("Quicksand-Medium", size: 14))
                         .foregroundColor(Color(hex: "#8c8c8d"))
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .animation(.easeInOut(duration: 0.2), value: viewModel.reminderEnabled)
                 }
                 
                 // Frequency options (only shown when enabled)
@@ -87,15 +88,17 @@ struct AlertsView: View {
                             frequencyChip(.twoHours)
                         }
                     }
+                    .padding(.top, 20)
                 }
             }
-            .padding(26)
+            .padding(26) //this changes the enabled card padding
             .background(Color.white)
             .overlay(
-                RoundedRectangle(cornerRadius: 31)
-                    .stroke(Color.statsBorder, lineWidth: 1.2)
+                RoundedRectangle(cornerRadius: 36)
+                    .stroke(Color.statsBorder, lineWidth: 1.5)
             )
-            .cornerRadius(31)
+            .cornerRadius(36)
+            .animation(.hydriaSpring, value: viewModel.reminderEnabled)
             
             // Info message (only shown when enabled)
             if viewModel.reminderEnabled {
@@ -106,7 +109,7 @@ struct AlertsView: View {
                         .lineSpacing(1.5)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(.horizontal, 27)
+                .padding(.horizontal, 26)
                 .padding(.vertical, 21)
                 .background(Color(hex: "#e8f5ff"))
                 .cornerRadius(26)
@@ -146,7 +149,7 @@ struct AlertsView: View {
         }
         .padding(26)
         .background(Color(hex: "#f8f8f8"))
-        .cornerRadius(31)
+        .cornerRadius(36)
     }
     
     // MARK: - Frequency Chip
@@ -165,10 +168,10 @@ struct AlertsView: View {
                 .frame(width: 97.54, height: 52)
                 .background(isSelected ? Color.textBlue : Color.white)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 33.404)
+                    RoundedRectangle(cornerRadius: 36)
                         .stroke(isSelected ? Color.clear : Color(hex: "#e4e6e7"), lineWidth: 1)
                 )
-                .cornerRadius(33.404)
+                .cornerRadius(36)
         }
         .buttonStyle(PlainButtonStyle())
     }

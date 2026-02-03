@@ -30,15 +30,6 @@ struct StatsCardView: View {
                     }
                     
                     Spacer()
-                    
-                    // Info button
-                    Button(action: {
-                        // Info action
-                    }) {
-                        Image(systemName: "info.circle")
-                            .font(.system(size: 16))
-                            .foregroundColor(Color.gray.opacity(0.4))
-                    }
                 }
                 
                 // Stats Data (adaptive spacing)
