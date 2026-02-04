@@ -10,8 +10,7 @@ struct SettingsView: View {
     @State private var email: String = ""
     @State private var dailyGoalInput: String = ""
     @State private var weightInput: String = ""
-    @State private var showResetAppConfirm = false
-    @State private var showClearLocalDataConfirm = false
+    @State private var activeAlert: SettingsAlert?
 
     @FocusState private var focusedField: Field?
 
@@ -19,9 +18,27 @@ struct SettingsView: View {
         case displayName, email, goal, weight
     }
 
+    private enum SettingsAlert: Identifiable {
+        case resetAppData
+        case clearLocalData
+
+        var id: String {
+            switch self {
+            case .resetAppData:
+                return "resetAppData"
+            case .clearLocalData:
+                return "clearLocalData"
+            }
+        }
+    }
+
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
+        ZStack {
+            Color.white
+                .ignoresSafeArea()
+
+            NavigationStack {
+                VStack(spacing: 0) {
 
                 // MARK: - Header
                 Text("Settings")
@@ -102,7 +119,7 @@ struct SettingsView: View {
                                     titleColor: Color(hex: "#111928"),
                                     iconColor: Color(hex: "#a3acb8")
                                 ) {
-                                    showResetAppConfirm = true
+                                    activeAlert = .resetAppData
                                 }
 
                                 accountRow(
@@ -111,7 +128,7 @@ struct SettingsView: View {
                                     titleColor: Color(hex: "#eb3d09"),
                                     iconColor: Color(hex: "#b3261e")
                                 ) {
-                                    showClearLocalDataConfirm = true
+                                    activeAlert = .clearLocalData
                                 }
                             }
                         }
@@ -132,22 +149,33 @@ struct SettingsView: View {
                 .scrollContentBackground(.hidden)
                
             }
-            .background(Color.white)
+                .background(Color.white)
 
-            // Hidden keyboard fields
-            hiddenTextFields
+                // Hidden keyboard fields
+                hiddenTextFields
+            }
         }
-        .alert("Reset App Data", isPresented: $showResetAppConfirm) {
-            Button("Cancel", role: .cancel) {}
-            Button("Reset", role: .destructive) {}
-        } message: {
-            Text("This will reset the app to its initial state. This action cannot be undone.")
-        }
-        .alert("Clear Local Data", isPresented: $showClearLocalDataConfirm) {
-            Button("Cancel", role: .cancel) {}
-            Button("Clear", role: .destructive) {}
-        } message: {
-            Text("This will remove all locally stored data from this device.")
+        .alert(item: $activeAlert) { alert in
+            switch alert {
+            case .resetAppData:
+                return Alert(
+                    title: Text("Reset App Data"),
+                    message: Text("This will reset the app to its initial state. This action cannot be undone."),
+                    primaryButton: .destructive(Text("Reset")) {
+                        resetAppData()
+                    },
+                    secondaryButton: .cancel()
+                )
+            case .clearLocalData:
+                return Alert(
+                    title: Text("Clear Local Data"),
+                    message: Text("This will remove all locally stored data from this device."),
+                    primaryButton: .destructive(Text("Clear")) {
+                        clearLocalData()
+                    },
+                    secondaryButton: .cancel()
+                )
+            }
         }
         .onAppear {
             loadSettings()
@@ -336,20 +364,13 @@ struct SettingsView: View {
     }
 
     private func resetAppData() {
-        // Full app reset (example)
-        UserDefaults.standard.removePersistentDomain(
-            forName: Bundle.main.bundleIdentifier!
-        )
-        UserDefaults.standard.synchronize()
-
+        viewModel.resetToDefaults()
         loadSettings()
     }
 
     private func clearLocalData() {
-        // Clear only non-critical local data
-        UserDefaults.standard.removeObject(forKey: "hydrationLogs")
-        UserDefaults.standard.removeObject(forKey: "cachedStats")
-        UserDefaults.standard.synchronize()
+        viewModel.clearHydrationProgress()
+        loadSettings()
     }
 }
 
