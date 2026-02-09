@@ -44,7 +44,7 @@ class HydrationViewModel: ObservableObject {
 
     // MARK: - Private Properties
     private var cancellables = Set<AnyCancellable>()
-    private let defaultDrinkAmount: Double = 250.0 // ml
+    private let defaultDrinkAmount: Double = 25.0 // ml
     
     // MARK: - Initialization
     init() {
@@ -55,7 +55,7 @@ class HydrationViewModel: ObservableObject {
     
     // MARK: - Public Methods
     
-    /// Add water intake (default 250ml)
+    /// Add water intake (default 25ml)
     func addWaterIntake(amount: Double? = nil) {
         let drinkAmount = amount ?? defaultDrinkAmount
         lastDrinkAmount = drinkAmount
@@ -229,7 +229,7 @@ class HydrationViewModel: ObservableObject {
         )
     }
     
-    /// Add water from notification action (250ml)
+    /// Add water from notification action (25ml)
     func addWaterFromNotification() {
         addWaterIntake(amount: defaultDrinkAmount)
         // Badge is already reset in addWaterIntake()
