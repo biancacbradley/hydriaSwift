@@ -4,12 +4,15 @@ struct HeaderView: View {
     @ObservedObject var viewModel: HydrationViewModel
     @State private var showSettings = false
     @State private var showAlerts = false
+    @State private var showUndoDrinkAlert = false
     
     var body: some View {
         HStack {
             // Leading - App Title Button
             Button(action: {
-                // Action for app title/menu
+                if viewModel.lastDrinkAmount != nil {
+                    showUndoDrinkAlert = true
+                }
             }) {
                 Text("Hydria")
                     .font(.hydriaSubtitle)
@@ -41,16 +44,30 @@ struct HeaderView: View {
             }
         }
         .frame(height: Layout.Height.header)
+        .alert("Undo Last Drink", isPresented: $showUndoDrinkAlert) {
+            Button("Cancel", role: .cancel) {}
+            Button("Undo", role: .destructive) {
+                viewModel.undoLastDrink()
+            }
+        } message: {
+            Text("This will remove \(lastDrinkAmountText) ml from today's intake.")
+        }
         .sheet(isPresented: $showSettings) {
             SettingsView(viewModel: viewModel)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
+                .presentationBackground(.white)
         }
         .sheet(isPresented: $showAlerts) {
             AlertsView(viewModel: viewModel)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
+    }
+
+    private var lastDrinkAmountText: String {
+        guard let amount = viewModel.lastDrinkAmount else { return "0" }
+        return String(Int(amount))
     }
 }
 
