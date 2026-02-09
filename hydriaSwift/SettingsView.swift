@@ -133,13 +133,7 @@ struct SettingsView: View {
                             }
                         }
 
-                        // Privacy Policy
-                        NavigationLink(destination: PrivacyPolicyView()) {
-                            Text("Privacy Policy")
-                                .font(.caption)
-                                .foregroundColor(Color(hex: "#131313"))
-                                .underline()
-                        }
+                      
                     }
                     .padding(.horizontal, 21)
                     .padding(.bottom, 60) // 👈 breathing room above home indicator
