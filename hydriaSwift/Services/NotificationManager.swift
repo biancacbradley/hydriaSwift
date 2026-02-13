@@ -9,13 +9,20 @@ class NotificationManager: NSObject, ObservableObject {
     
     // Notification messages
     private let messages = [
-        "💧 Yoh! Your water bottle misses you. Go take a sip.",
+        "💧 Yo! Your water bottle misses you. Go take a sip.",
         "💧 Be a legend. Drink water. Your body will thank you.",
-        "💧 Time to drink water. Stay hydrated.",
+        "💧 Time to drink water and stay hydrated.",
         "💧 Hydration reminder. Take a moment to drink some water.",
-        "🧠 Your brain is 75% water. Don’t let it run on empty—take a sip!",
+        "🧠 Your brain is 75% water. Don’t let it run on empty, take a sip!",
         "💧Thirsty? That’s your cells asking for a refill.",
-        "🍶 Sip! Sip! Sip!"
+        "🍶 Sip! Sip! Sip!",
+        "💧 You can’t run on vibes alone. Drink water.",
+        "💧 Plot twist: You’re actually dehydrated. Go drink some water.",
+        "💦 Tiny habit. Big impact. Take a sip now.",
+        "💧 When was your last sip?",
+        "🚰 This is a hydration intervention.",
+        "💧 Your lips look like they’ve been hiking in the Sahara. Drink water.",
+        "💧 Few more sips and I'll leave you alone...and hydrated",
     ]
     
     // Notification identifiers
@@ -152,6 +159,37 @@ class NotificationManager: NSObject, ObservableObject {
                 print("❌ Error scheduling repeating notification: \(error.localizedDescription)")
             } else {
                 print("✅ Repeating notifications scheduled (every \(frequency))")
+            }
+        }
+    }
+
+    /// Refresh repeating notification content to reshuffle message
+    func refreshRepeatingNotification(frequency: String, badgeCount: Int) {
+        let interval = getIntervalFromFrequency(frequency)
+
+        let content = UNMutableNotificationContent()
+        content.title = "Hydria"
+        content.body = getRandomMessage()
+        content.sound = .default
+        content.badge = NSNumber(value: badgeCount)
+        content.categoryIdentifier = notificationCategoryIdentifier
+
+        let trigger = UNTimeIntervalNotificationTrigger(
+            timeInterval: interval,
+            repeats: true
+        )
+
+        let request = UNNotificationRequest(
+            identifier: "hydration_repeating_reminder",
+            content: content,
+            trigger: trigger
+        )
+
+        UNUserNotificationCenter.current().add(request) { error in
+            if let error = error {
+                print("❌ Error refreshing repeating notification: \(error.localizedDescription)")
+            } else {
+                print("🔁 Repeating notification refreshed (every \(frequency))")
             }
         }
     }

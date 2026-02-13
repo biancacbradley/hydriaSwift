@@ -2,7 +2,6 @@ import SwiftUI
 
 struct WeeklyLevelsCardView: View {
     @ObservedObject var viewModel: HydrationViewModel
-    @State private var showTooltip = false
     @Environment(\.adaptiveLayout) var layout  // Access adaptive layout
     
     // Days of the week
@@ -19,7 +18,7 @@ struct WeeklyLevelsCardView: View {
                 )
             
             VStack(alignment: .leading, spacing: 16) {
-                // Header with title and info button
+                // Header with title
                 HStack {
                     // Week title with calendar icon
                     HStack(spacing: 8) {
@@ -34,15 +33,6 @@ struct WeeklyLevelsCardView: View {
                     }
                     
                     Spacer()
-                    
-                    // Info button
-                    Button(action: {
-                        showTooltip.toggle()
-                    }) {
-                        Image(systemName: "info.circle")
-                            .font(.system(size: 16))
-                            .foregroundColor(Color.gray.opacity(0.4))
-                    }
                 }
                 
                 // Week days bars
@@ -55,14 +45,11 @@ struct WeeklyLevelsCardView: View {
             }
             .padding(layout.statsCardPadding)  // Adaptive padding
         .frame(height: layout.statsCardHeight)  // Adaptive height
-
-    
-            // Tooltip overlay
-            if showTooltip {
-                tooltipView
-            }
         }
         .frame(height: layout.statsCardHeight)  // Adaptive height (matches StatsCardView)
+        .onAppear {
+            viewModel.refreshWeeklyCycle()
+        }
     }
     
     // MARK: - Day Bar
@@ -96,36 +83,7 @@ struct WeeklyLevelsCardView: View {
         .frame(width: 38.598)
     }
     
-    // MARK: - Tooltip View
-    @ViewBuilder
-    private var tooltipView: some View {
-        ZStack {
-            // Dimmed background
-            Color.black.opacity(0.3)
-                .ignoresSafeArea()
-                .onTapGesture {
-                    showTooltip = false
-                }
-            
-            // Tooltip content
-            VStack(spacing: 12) {
-                Text("Weekly Water Levels")
-                    .font(.custom("Quicksand-Bold", size: 18))
-                    .foregroundColor(Color.textBlue)
-                
-                Text("This shows your daily hydration level for each day of the week as a percentage of your goal.")
-                    .font(.custom("Quicksand-Medium", size: 14))
-                    .foregroundColor(Color.textGray)
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(4)
-            }
-            .padding(24)
-            .background(Color.white)
-            .cornerRadius(20)
-            .shadow(color: Color.black.opacity(0.1), radius: 40, x: 0, y: 10)
-            .padding(.horizontal, 40)
-        }
-    }
+    
 }
 
 // MARK: - Corner Radius Extension
