@@ -45,6 +45,7 @@ class HydrationViewModel: ObservableObject {
     // MARK: - Private Properties
     private var cancellables = Set<AnyCancellable>()
     private let defaultDrinkAmount: Double = 25.0 // ml
+    private let weeklyResetWeekdayKey = "weeklyResetWeekday"
     
     // MARK: - Initialization
     init() {
@@ -71,7 +72,7 @@ class HydrationViewModel: ObservableObject {
     
     /// Update daily goal
     func updateDailyGoal(_ newGoal: Double) {
-        dailyGoal = newGoal
+        dailyGoal = min(newGoal, 4000)
         saveData()
     }
     
@@ -80,6 +81,7 @@ class HydrationViewModel: ObservableObject {
         currentIntake = 0.0
         lastDrinkAmount = nil
         saveData()
+        updateWeeklyLevels()
     }
 
     /// Reset all app data to defaults.
@@ -233,6 +235,7 @@ class HydrationViewModel: ObservableObject {
     func addWaterFromNotification() {
         addWaterIntake(amount: defaultDrinkAmount)
         // Badge is already reset in addWaterIntake()
+        refreshNotificationMessageIfNeeded()
         print("💧 Added 250ml from notification")
     }
     
@@ -240,6 +243,7 @@ class HydrationViewModel: ObservableObject {
     func incrementIgnoredCount() {
         ignoredNotificationCount += 1
         NotificationManager.shared.updateBadgeCount(ignoredNotificationCount)
+        refreshNotificationMessageIfNeeded()
         saveData()
         print("🔔 Ignored count: \(ignoredNotificationCount)")
     }
@@ -250,6 +254,15 @@ class HydrationViewModel: ObservableObject {
         NotificationManager.shared.resetBadgeCount()
         saveData()
         print("✨ Ignored count reset")
+    }
+
+    /// Reshuffle notification message after user interaction
+    private func refreshNotificationMessageIfNeeded() {
+        guard reminderEnabled else { return }
+        NotificationManager.shared.refreshRepeatingNotification(
+            frequency: selectedFrequency,
+            badgeCount: ignoredNotificationCount
+        )
     }
     
     private func updateStatistics() {
@@ -263,6 +276,11 @@ class HydrationViewModel: ObservableObject {
     }
     
     private func updateWeeklyLevels() {
+        let didReset = handleWeeklyResetIfNeeded()
+        if didReset {
+            saveData()
+        }
+
         // Get current day of week (0 = Sunday, 6 = Saturday)
         let calendar = Calendar.current
         let weekday = calendar.component(.weekday, from: Date()) - 1 // Adjust to 0-based
@@ -272,6 +290,11 @@ class HydrationViewModel: ObservableObject {
             let percentage = min((currentIntake / dailyGoal) * 100, 100)
             weeklyLevels[weekday] = percentage
         }
+    }
+
+    /// Refresh weekly cycle (used by views to trigger backend day checks)
+    func refreshWeeklyCycle() {
+        updateWeeklyLevels()
     }
     
     private func scheduleMidnightReset() {
@@ -292,6 +315,30 @@ class HydrationViewModel: ObservableObject {
         if components.hour == 0 && components.minute == 0 {
             resetDailyIntake()
         }
+    }
+
+    /// Reset weekly levels when the week cycles on Sunday.
+    private func handleWeeklyResetIfNeeded(referenceDate: Date = Date()) -> Bool {
+        let calendar = Calendar.current
+        let todayWeekday = calendar.component(.weekday, from: referenceDate) // 1 = Sunday
+        let lastWeekday = UserDefaults.standard.integer(forKey: weeklyResetWeekdayKey)
+
+        if lastWeekday == 0 {
+            UserDefaults.standard.set(todayWeekday, forKey: weeklyResetWeekdayKey)
+            return false
+        }
+
+        var didReset = false
+        if todayWeekday == 1 && lastWeekday != 1 {
+            weeklyLevels = Defaults.weeklyLevels
+            didReset = true
+        }
+
+        if lastWeekday != todayWeekday {
+            UserDefaults.standard.set(todayWeekday, forKey: weeklyResetWeekdayKey)
+        }
+
+        return didReset
     }
     
     // MARK: - Data Persistence

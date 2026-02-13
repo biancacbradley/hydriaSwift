@@ -107,8 +107,8 @@ struct DailyGoalEditView: View {
         withAnimation(.spring(response: animation.buttonResponse, dampingFraction: animation.buttonDamping)) {
             editableGoal += animation.goalStep
             // Limit to reasonable max
-            if editableGoal > 10000 {
-                editableGoal = 10000
+            if editableGoal > 4000 {
+                editableGoal = 4000
             }
         }
         // Haptic feedback
@@ -130,6 +130,9 @@ struct DailyGoalEditView: View {
     }
     
     private func confirmGoal() {
+        if editableGoal > 4000 {
+            editableGoal = 4000
+        }
         viewModel.updateDailyGoal(editableGoal)
         
         // Haptic feedback
