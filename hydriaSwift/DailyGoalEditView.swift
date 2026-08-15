@@ -41,7 +41,7 @@ struct DailyGoalEditView: View {
     // MARK: - Edit Controls
     @ViewBuilder
     private var editControls: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 12) {
             // Main edit card
             HStack(spacing: 20) {
                 // Goal display
@@ -63,7 +63,7 @@ struct DailyGoalEditView: View {
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(Color.textBlue)
                         .frame(width: 30.615, height: 20.947)
-                        .background(Color.white)
+                        //background(Color(hex: "#E3D2C8"))
                         .cornerRadius(8)
                 }
                 .buttonStyle(ScaleButtonStyle())
@@ -76,7 +76,7 @@ struct DailyGoalEditView: View {
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(Color.textBlue)
                         .frame(width: 30.615, height: 20.947)
-                        .background(Color.white)
+                    //background(Color(hex: "#E3D2C8"))
                         .cornerRadius(8)
                 }
                 .buttonStyle(ScaleButtonStyle())
@@ -84,7 +84,7 @@ struct DailyGoalEditView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
             .background(Color.progressBackground)
-            .cornerRadius(16)
+            .cornerRadius(14)
             
             // Confirm button
             Button(action: {
@@ -93,9 +93,9 @@ struct DailyGoalEditView: View {
                 Image(systemName: "checkmark")
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(.white)
-                    .frame(width: 38, height: 38)
+                    .frame(width: 45, height: 45)
                     .background(Color(hex: "#111928"))
-                    .cornerRadius(12)
+                    .cornerRadius(14)
             }
             .buttonStyle(ScaleButtonStyle())
         }

@@ -198,7 +198,7 @@ struct SettingsView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 31)
             .background(backgroundColor)
-            .cornerRadius(31)
+            .cornerRadius(36)
         }
     }
     
@@ -261,7 +261,7 @@ struct SettingsView: View {
                     Image(systemName: icon)
                         .font(.system(size: 18))
                         .foregroundColor(iconColor)
-                        .frame(width: 26, height: 26)
+                        .frame(width: 28, height: 28)
                     
                     Text(title)
                         .font(.custom("Quicksand-Bold", size: 14))
